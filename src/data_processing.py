@@ -95,7 +95,6 @@ def merging_structuring_data(data_1, data_2, data_3, how):
     "high_yahoo": "yahoo_high",
     "volume_yahoo": "yahoo_volume"
 })
-    all_data.to_csv("data/clean_data.csv")
     return all_data
 
 if __name__ == "__main__":
@@ -126,3 +125,6 @@ data_3 = load_data_3("data/bitcoin_historical_data.csv")
 
 clean_data = merging_structuring_data(data_1, data_2, data_3, "inner")
 complete_data_with_missing_vals = merging_structuring_data(data_1, data_2, data_3, "outer")
+
+clean_data.to_csv("data/clean_data.csv")
+complete_data_with_missing_vals.to_csv("data/complete_data_with_missing_vals.csv")
