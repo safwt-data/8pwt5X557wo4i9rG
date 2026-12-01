@@ -78,6 +78,19 @@ def merging_structuring_data(data_1, data_2, data_3, how):
         return float(value)
 
     all_data['bitcoin_volume'] = all_data['bitcoin_volume'].apply(convert_volume)
+    all_data = all_data.rename(columns={
+    "close_binance": "binance_close",
+    "open_binance": "binance_open",
+    "low_binance": "binance_low",
+    "high_binance": "binance_high",
+    "volume_binance": "binance_volume", 
+
+    "close_yahoo": "yahoo_close",
+        "open_yahoo": "yahoo_open",
+        "low_yahoo": "yahoo_low",
+        "high_yahoo": "yahoo_high",
+        "volume_yahoo": "yahoo_volume"
+})
 
 clean_data = merging_structuring_data(data_1, data_2, data_3, "inner")
 complete_data_with_missing_vals = merging_structuring_data(data_1, data_2, data_3, "outer")
