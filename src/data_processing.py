@@ -1,8 +1,9 @@
+%pip install python-binance
+%pip install yfinance
+
 import logging 
 import pandas as pd
 import numpy as np
-%pip install python-binance
-%pip install yfinance
 import yfinance as yf
 import binance as b
 from binance.client import Client
