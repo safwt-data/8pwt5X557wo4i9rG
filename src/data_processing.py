@@ -1,5 +1,4 @@
-%pip install python-binance
-%pip install yfinance
+
 
 import logging 
 import pandas as pd
@@ -17,6 +16,7 @@ data_1 = yf.download(
 
 data_1.columns = data_1.columns.get_level_values(0)
 data_1 = data_1.rename_axis("Date")
+logging.info("Loading API from Yahoo")
 
 
 client = Client()
@@ -26,6 +26,7 @@ candles = client.get_historical_klines(
     start_str="2016-01-01",
     end_str="2026-11-27",
 )
+logging.info("Loading API from Binance")
 
 def load_data(candles):
     data_2 = pd.DataFrame(
@@ -38,6 +39,7 @@ def load_data(candles):
     data_2 = data_2[["Date", "Close", "High", "Low", "Open", "Volume"]]
     # to not see the normal index like 1 to 100 for example
     data_2 = data_2.set_index("Date")
+    logging.info("Setting the index and getting the columns")
     return data_2
 
 data_2 = load_data(candles)
@@ -47,9 +49,11 @@ def load_data_3(path):
     data_3 = pd.read_csv(path)
     data_3 = data_3.rename(columns={"Price": "Close"})
     data_3["Date"] = pd.to_datetime(data_3["Date"])
+    logging.info("Loading CSV file from Coinbase")
     return data_3
 
-data_3 = load_data_3("../data/bitcoin_historical_data.csv")
+data_3 = load_data_3("data/bitcoin_historical_data.csv")
+
 
 def merging_structuring_data(data_1, data_2, data_3, how):
     yahoo_binance = data_1.merge(data_2, on="Date", how=how, suffixes=("_Yahoo", "_Binance"))
@@ -59,7 +63,7 @@ def merging_structuring_data(data_1, data_2, data_3, how):
     all_data.columns = all_data.columns.str.lower()
     all_data = all_data.set_index("date")
     columns = ['high_yahoo', 'low_yahoo', 'open_yahoo', 'close_yahoo',
-               'high_binance', 'low_binance', 'close_binance', 'open_binance'
+               'high_binance', 'low_binance', 'close_binance', 'open_binance',
                'volume_binance']
     all_data[columns] = all_data[columns].astype("float64").round(1)
 
@@ -91,9 +95,34 @@ def merging_structuring_data(data_1, data_2, data_3, how):
     "high_yahoo": "yahoo_high",
     "volume_yahoo": "yahoo_volume"
 })
-    all_data.to_csv("../data/clean_data.csv")
+    all_data.to_csv("data/clean_data.csv")
     return all_data
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
+
+data_1 = yf.download(
+    "BTC-USD",
+    start="2016-01-01",
+    end="2026-11-01",
+    interval="1d",
+)
+
+data_1.columns = data_1.columns.get_level_values(0)
+data_1 = data_1.rename_axis("Date")
+logging.info("Loading API from Yahoo")
+
+client = Client()
+candles = client.get_historical_klines(
+    "BTCUSDT",
+    "1d",
+    start_str="2016-01-01",
+    end_str="2026-11-27",
+)
+logging.info("Loading API from Binance")
+
+data_2 = load_data(candles)
+data_3 = load_data_3("data/bitcoin_historical_data.csv")
 
 clean_data = merging_structuring_data(data_1, data_2, data_3, "inner")
 complete_data_with_missing_vals = merging_structuring_data(data_1, data_2, data_3, "outer")
-
