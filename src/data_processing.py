@@ -91,6 +91,7 @@ def merging_structuring_data(data_1, data_2, data_3, how):
         "high_yahoo": "yahoo_high",
         "volume_yahoo": "yahoo_volume"
 })
+    return all_data
 
 clean_data = merging_structuring_data(data_1, data_2, data_3, "inner")
 complete_data_with_missing_vals = merging_structuring_data(data_1, data_2, data_3, "outer")
