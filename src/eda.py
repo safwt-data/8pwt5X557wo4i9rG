@@ -92,19 +92,19 @@ def visual_transformation(data, col):
     log_difference = np.log(data[col]).diff()
 
     original.plot(title="Original Prices")
-    plt.savefig(f"figures/{original}.png")
+    plt.savefig("figures/original.png")
     plt.show()
 
     change.plot(title="Simple Returns")
-    plt.savefig(f"figures/{change}.png")
+    plt.savefig("figures/change.png")
     plt.show()
 
     difference.plot(title="First-Order Differencing")
-    plt.savefig(f"figures/{difference}.png")
+    plt.savefig("figures/difference.png")
     plt.show()
 
     log_difference.plot(title="Log Returns")
-    plt.savefig(f"figures/{log_difference}.png")
+    plt.savefig("figures/log_difference.png")
     plt.show()
     logging.info("visual transformations loaded successfully")
     return original, change, difference, log_difference
