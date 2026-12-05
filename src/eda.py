@@ -5,6 +5,9 @@ import seaborn as sns
 import matplotlib.pyplot as plt
 import statsmodels.api as sm
 import missingno as msno
+from statsmodels.graphics.tsaplots import plot_acf
+from statsmodels.tsa.stattools import adfuller
+from statsmodels.stats.diagnostic import het_arch
 
 
 def load_data(path, index_col, parse_dates):
@@ -71,7 +74,58 @@ def missing_vals(data):
     logging.info("missing values loaded successfully")
     return missing_months
 
+def autocorrelation(data, col, lags):
+    autocorrelation_all = df.apply(
+        lambda x: x.autocorr(lag=lags)
+    )
+    logging.info("autocorrelation loaded successfully")
+    acf = plot_acf(np.log(data[col]).diff().dropna(), lags=lags)
+    logging.info("acf loaded successfully")
+    plt.show()
+    return autocorrelation_all, acf
 
+def visual_transformation(data, col):
+
+    original = data[col]
+    change = data[col].pct_change(fill_method=None)
+    difference = data[col].diff()
+    log_difference = np.log(data[col]).diff()
+
+    original.plot(title="Original Prices")
+    plt.savefig(f"figures/{original}.png")
+    plt.show()
+
+    change.plot(title="Simple Returns")
+    plt.savefig(f"figures/{change}.png")
+    plt.show()
+
+    difference.plot(title="First-Order Differencing")
+    plt.savefig(f"figures/{difference}.png")
+    plt.show()
+
+    log_difference.plot(title="Log Returns")
+    plt.savefig(f"figures/{log_difference}.png")
+    plt.show()
+    logging.info("visual transformations loaded successfully")
+    return original, change, difference, log_difference
+
+def het_arch_analysis(data, col):
+#the magnitude of previous unexpected price movements influences current volatility,
+#  regardless of whether those movements were positive or negative.
+    result = het_arch(np.log(data[col]).diff().dropna())[1]
+    if  result < 0.05:
+        print("Reject H0: Significant ARCH effects exist.")
+    else:
+        print("Fail to reject H0: Insufficient evidence of ARCH effects.")
+    return result
+
+def adfuller_analysis(data, col):
+    result = adfuller(np.log(data[col]).diff().dropna())[1]
+    if result < 0.05:
+        print("Reject H0: Evidence of stationarity.")
+    else:
+        print("Fail to reject H0: Insufficient evidence of stationarity.")
+    return result
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
@@ -89,3 +143,8 @@ sub_plots_visual(clean_data, '2019-01-01','2024-01-01',0)
 correlation_matrix(clean_data)
 
 missing_vals(missing_data)
+
+autocorrelation_all, acf = autocorrelation(clean_data, "binance_close", 60)
+original, change, difference, log_difference = visual_transformation(clean_data, "binance_close")
+het_arch_analysis_result = het_arch_analysis(clean_data, "binance_close")
+adfuller_analysis_result = adfuller_analysis(clean_data,"binance_close")
