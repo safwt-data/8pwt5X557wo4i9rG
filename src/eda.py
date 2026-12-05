@@ -75,7 +75,7 @@ def missing_vals(data):
     return missing_months
 
 def autocorrelation(data, col, lags):
-    autocorrelation_all = df.apply(
+    autocorrelation_all = data.apply(
         lambda x: x.autocorr(lag=lags)
     )
     logging.info("autocorrelation loaded successfully")
