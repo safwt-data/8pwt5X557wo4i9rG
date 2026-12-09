@@ -112,7 +112,7 @@ def visual_transformation(data, col):
 def het_arch_analysis(data, col):
 #the magnitude of previous unexpected price movements influences current volatility,
 #  regardless of whether those movements were positive or negative.
-    result = het_arch(np.log(data[col]).diff().dropna())[1]
+    result = het_arch(data[col]).dropna()[1]
     if  result < 0.05:
         print("Reject H0: Significant ARCH effects exist.")
     else:
